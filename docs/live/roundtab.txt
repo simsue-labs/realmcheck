@@ -1,0 +1,18 @@
+realmcheck · gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3
+repository: .
+
+  module line      gno.land/r/simsue/roundtab
+  deployed under gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3 (gnomod.toml carries gno.land/r/simsue/roundtab)
+  package status   live
+  deployed at      height 1762579
+
+  ok             api.gno
+  ok             balances.gno
+  ok             errors.gno
+  ok             ledger.gno
+  ok             receipt.gno
+  ok             render.gno
+  ok             roundtab.gno
+  ok             state.gno
+
+verdict: PASS
