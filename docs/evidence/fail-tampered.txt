@@ -1,0 +1,16 @@
+realmcheck · gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/sidequest
+repository: .
+
+  module line      gno.land/r/simsue/sidequest
+  deployed under gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/sidequest (gnomod.toml carries gno.land/r/simsue/sidequest)
+  package status   live
+  deployed at      height 1784192
+  digest           6dc334d468b251ae63bf11bc3f10a1043dd5aae450b3bba3ca444e3c458695f2
+
+  FAIL           bounty.gno
+                 line 87: repo '\treturn id + 1' · chain '\treturn id'
+  ok             render.gno
+
+  - bounty.gno: differs from the deployed file
+
+verdict: FAIL
