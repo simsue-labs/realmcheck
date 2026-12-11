@@ -62,6 +62,36 @@ tool says what it compared rather than implying more.
   can be redeployed by its owner; the height in the report is what ties the check
   to one deployment.
 
+## The public record — `realmcheck` realm on Onyx
+
+A check is only useful if someone else can see it happened. `realmcheck.gno` is a
+small realm that keeps attestations on chain: who checked which package, at which
+deployment height, the sha256 digest of the files they compared, and how many
+files that was.
+
+| what | where |
+| --- | --- |
+| realm | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/realmcheck` |
+| web | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/realmcheck |
+| deploy | height **1,784,653**, status `live` |
+| call | `Attest(pkg, height, digest, files, note)` — any wallet; the caller is the attester |
+
+Three attestations are on it, posted by two different wallets, one per realm this
+repository was measured against (`docs/live/attestations.txt` is the page as
+rendered):
+
+| id | package | height | files | attester |
+| --- | --- | --- | --- | --- |
+| 1 | `…/sidequest` | 1,784,192 | 2 | g198gf7u…lwyy |
+| 2 | `…/escrow/v2` (Arbiter) | 1,784,361 | 2 | g198gf7u…lwyy |
+| 3 | `…/roundtab/v3` | 1,762,579 | 8 | g1ypm5jf…nnxn |
+
+The realm does not verify anything itself: a realm cannot read another package's
+source, and a "verifier realm" that claimed to would be the same trust problem
+moved one step. It records the claim with the exact digest so anyone can repeat
+the check and compare — `realmcheck --digest --dir <repo>` prints the same
+number, offline, without a node.
+
 ## Install and run
 
 Python 3.10+ and the `gnokey` binary from [gnolang/gno](https://github.com/gnolang/gno)
@@ -95,7 +125,7 @@ Ran 13 tests
 OK
 ```
 
-Thirteen tests drive the comparison through a directory standing in for a node:
+Thirteen tool tests drive the comparison through a directory standing in for a node:
 identical files pass, one changed line fails and names the line, a trailing
 newline alone is not a change, a file the repository has and the node does not
 is reported as missing, tests are excluded, a package-name mismatch fails, a
@@ -106,11 +136,19 @@ carry the verdict.
 ## Layout
 
 ```
-realmcheck.py        the tool: chain client, comparison, report, CLI
-tests/               the 13 tests, with a directory standing in for a node
-docs/live/           the three live runs above and the tampered run, as captured
-index.html           landing page for GitHub Pages
-demo/                the clip: what the tool prints, read from the runs above
+realmcheck.py           the tool: chain client, comparison, digest, report, CLI
+realmcheck.gno          the attestation realm that keeps checks on chain
+realmcheck_test.gno     11 tests for the realm's rules and rendering
+gnomod.toml             module gno.land/r/simsue/realmcheck
+scripts/seed.sh         the three attestations above, through the demo keys
+tests/                  13 tool tests, with a directory standing in for a node
+docs/live/              the live runs, the tampered run, and the rendered record
+index.html              landing page for GitHub Pages
+demo/                   the clip: what the tool prints, read from the runs above
 ```
+
+The realm has its own eleven tests (`gno test .`), covering storage and digest
+normalisation, both path rules, the height, digest, file-count and note bounds,
+the 200-record bound, and the three render paths.
 
 MIT.
