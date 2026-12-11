@@ -20,6 +20,7 @@ spends no gas.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -127,6 +128,23 @@ def realm_files(directory: str) -> list[str]:
     return names
 
 
+def digest(directory: str) -> tuple[str, int]:
+    """sha256 over the package files in name order: "name\n<bytes>\n" each.
+
+    This is the number an attestation on chain records, so it can be recomputed
+    by anyone from the repository alone.
+    """
+    h = hashlib.sha256()
+    names = realm_files(directory)
+    for name in names:
+        h.update(name.encode())
+        h.update(b"\n")
+        with open(os.path.join(directory, name), "rb") as fh:
+            h.update(fh.read())
+        h.update(b"\n")
+    return h.hexdigest(), len(names)
+
+
 def check(chain, pkgpath: str, directory: str) -> dict:
     report: dict = {"pkg": pkgpath, "dir": directory, "files": [], "problems": []}
 
@@ -193,6 +211,7 @@ def check(chain, pkgpath: str, directory: str) -> dict:
             })
             report["problems"].append(f"{name}: differs from the deployed file")
 
+    report["digest"], report["file_count"] = digest(directory)
     report["verdict"] = "PASS" if not report["problems"] else "FAIL"
     return report
 
@@ -222,6 +241,8 @@ def render(report: dict, colour: bool = True) -> str:
         out.append(f"  package status   {report['status']}")
     if "height" in report:
         out.append(f"  deployed at      height {report['height']}")
+    if "digest" in report:
+        out.append(f"  digest           {report['digest']}")
     out.append("")
     for f in report["files"]:
         mark = {"match": ok, "differs": bad, "missing": bad, "unavailable": bad}[f["result"]]
@@ -242,19 +263,32 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="realmcheck",
         description="Compare a repository directory with the package a Gno.land node stores.")
-    ap.add_argument("--pkg", required=True, help="package path, e.g. gno.land/r/g1…/sidequest")
+    ap.add_argument("--pkg", help="package path, e.g. gno.land/r/g1…/sidequest (not needed with --digest)")
     ap.add_argument("--dir", required=True, help="directory holding the .gno files and gnomod.toml")
     ap.add_argument("--remote", default=DEFAULT_REMOTE, help=f"RPC endpoint (default {DEFAULT_REMOTE})")
     ap.add_argument("--gnokey", default=os.environ.get("GNOKEY", "gnokey"), help="gnokey binary")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
+    ap.add_argument("--digest", action="store_true",
+                    help="print only the sha256 digest of the package files and how many there are")
     ap.add_argument("--no-colour", action="store_true", help="no ANSI colour")
     args = ap.parse_args(argv)
+
+    if args.digest:
+        if not os.path.isdir(args.dir):
+            print(f"realmcheck: no such directory: {args.dir}", file=sys.stderr)
+            return 2
+        value, count = digest(args.dir)
+        print(f"{value} {count}")
+        return 0
 
     if shutil.which(args.gnokey) is None:
         print(f"realmcheck: '{args.gnokey}' is not on PATH, so nothing was queried.\n"
               "This says nothing about the deployment. Install the Gno toolchain or pass --gnokey.",
               file=sys.stderr)
         return 2
+
+    if not args.pkg:
+        ap.error("--pkg is required unless --digest is used")
 
     chain = GnokeyChain(args.gnokey, args.remote)
     try:
