@@ -1,0 +1,12 @@
+realmcheck · gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v2
+repository: .
+
+  module line      gno.land/r/simsue/escrow
+  deployed under gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v2 (gnomod.toml carries gno.land/r/simsue/escrow)
+  package status   live
+  deployed at      height 1784361
+
+  ok             escrow.gno
+  ok             render.gno
+
+verdict: PASS
