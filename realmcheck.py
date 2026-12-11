@@ -177,18 +177,23 @@ def check(chain, pkgpath: str, directory: str) -> dict:
         elif module != pkgpath:
             report["module_note"] = f"deployed under {pkgpath} (gnomod.toml carries {module})"
 
+    # A node that cannot answer the metadata query still answers vm/qfile, and a
+    # reviewer's first question is about the source bytes. So the metadata
+    # failure is recorded as a problem but does not stop the file comparison:
+    # the run fails either way, yet it still says which file differs instead of
+    # only that the node was unhelpful.
     try:
         meta = chain.meta(pkgpath)
     except ChainError as exc:
         report["problems"].append(f"package metadata unavailable: {exc}")
-        report["verdict"] = "FAIL"
-        return report
-    report["status"] = meta.get("status", "?")
-    report["height"] = meta.get("height")
-    if report["status"] not in ("live", "active"):
-        report["problems"].append(
-            f"package status is '{report['status']}' — a new package is parked until"
-            " an approver enables it")
+        report["status"] = None
+    else:
+        report["status"] = meta.get("status", "?")
+        report["height"] = meta.get("height")
+        if report["status"] not in ("live", "active"):
+            report["problems"].append(
+                f"package status is '{report['status']}' — a new package is parked until"
+                " an approver enables it")
 
     for name in names:
         with open(os.path.join(directory, name), encoding="utf-8") as fh:
@@ -237,8 +242,10 @@ def render(report: dict, colour: bool = True) -> str:
         out.append(f"  module line      {report['module'] or '(none)'}")
     if report.get("module_note"):
         out.append(f"  {dim}{report['module_note']}{off}")
-    if "status" in report:
+    if report.get("status"):
         out.append(f"  package status   {report['status']}")
+    elif "status" in report:
+        out.append(f"  {dim}package status   could not be read{off}")
     if "height" in report:
         out.append(f"  deployed at      height {report['height']}")
     if "digest" in report:

@@ -42,6 +42,27 @@ Measured against three live Onyx realms on 2026-12-11 (outputs in
 verdict: FAIL
 ```
 
+## Evidence, not a promise
+
+Two runs captured on 2026-12-12 against Onyx testnet, `sidequest` at height
+1784192. The images are renders of the tool's own output; the text they were
+made from is committed next to them and the command to repeat each one is in
+[`docs/evidence/`](docs/evidence/).
+
+| the repository is the deployed package | one line changed in the repository |
+| --- | --- |
+| ![pass](docs/evidence/pass-sidequest.png) | ![fail](docs/evidence/fail-tampered.png) |
+
+The second run is the same realm and the same tool: only line 87 of
+`bounty.gno` was edited from `return id` to `return id + 1`. It exits 1 and
+names the file, the line and both spellings. That is the only thing that
+distinguishes a deployment you can vouch for from one you cannot — and it is
+what this tool exists to say out loud.
+
+When the node cannot answer the metadata query, the run still compares every
+file and reports `package status could not be read` instead of stopping at the
+first timeout. A flaky RPC then costs the reviewer the height, not the answer.
+
 ## What it checks
 
 | check | how | why it matters |
@@ -124,11 +145,11 @@ name mismatch fails. A versioned path (`…/name/v2`) keeps the package name.
 
 ```
 $ python3 -m unittest discover -s tests -v
-Ran 13 tests
+Ran 14 tests
 OK
 ```
 
-Thirteen tool tests drive the comparison through a directory standing in for a node:
+Fourteen tool tests drive the comparison through a directory standing in for a node:
 identical files pass, one changed line fails and names the line, a trailing
 newline alone is not a change, a file the repository has and the node does not
 is reported as missing, tests are excluded, a package-name mismatch fails, a
@@ -144,7 +165,7 @@ realmcheck.gno          the attestation realm that keeps checks on chain
 realmcheck_test.gno     11 tests for the realm's rules and rendering
 gnomod.toml             module gno.land/r/simsue/realmcheck
 scripts/seed.sh         the three attestations above, through the demo keys
-tests/                  13 tool tests, with a directory standing in for a node
+tests/                  14 tool tests, with a directory standing in for a node
 docs/live/              the live runs, the tampered run, and the rendered record
 index.html              landing page for GitHub Pages
 demo/                   the clip: what the tool prints, read from the runs above
