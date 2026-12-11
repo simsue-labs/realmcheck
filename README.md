@@ -1,5 +1,8 @@
 # Realmcheck — is the code on gnoweb the code in your repository?
 
+[![gno test](https://github.com/simsue-labs/realmcheck/actions/workflows/test.yml/badge.svg)](https://github.com/simsue-labs/realmcheck/actions/workflows/test.yml)
+
+
 A Gno.land realm cannot be upgraded in place. A new version is a new deployment,
 so the same package name can be deployed again with different code, gnoweb will
 dutifully render whatever the chain stores, and a reviewer has no way to tell by
