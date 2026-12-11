@@ -1,0 +1,14 @@
+# realmcheck
+
+A public record of repository-to-chain checks on Gno.land. Each entry is one wallet's claim that, at a stated deployment height, every file in a repository matched the file the node stores for that package, with the sha256 digest it compared.
+
+Post one with `Attest(pkg, height, digest, files, note)`. The checker that computes the digest is https://github.com/simsue-labs/realmcheck; repeat the check and compare.
+
+## Attestations
+
+| id | package | height | files | attester | note |
+| --- | --- | --- | --- | --- | --- |
+| [1](/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/realmcheck:check/1) | gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/sidequest | 1784192 | 2 | g198gf7u...lwyy | repo == chain, every file matched |
+| [2](/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/realmcheck:check/2) | gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/escrow/v2 | 1784361 | 2 | g198gf7u...lwyy | repo == chain, every file matched |
+| [3](/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/realmcheck:check/3) | gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3 | 1762579 | 8 | g1ypm5jf...nnxn | reviewed after the v3 fix |
+
