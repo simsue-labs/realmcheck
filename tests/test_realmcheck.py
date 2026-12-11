@@ -121,6 +121,26 @@ class ComparisonTests(unittest.TestCase):
         r = Repo({"a.gno": "package a\n"})
         json.dumps(r.run())
 
+    def test_metadata_failure_still_compares_the_files(self):
+        """A flaky node does not cost the reviewer the file-by-file verdict."""
+        class NoMetadata(Repo):
+            def run(self, pkg=PKG):
+                class Chain(realmcheck.DirChain):
+                    def meta(self, pkgpath):
+                        raise realmcheck.ChainError("context deadline exceeded")
+                return realmcheck.check(Chain(self.chain, "live"), pkg, self.repo)
+
+        r = NoMetadata({"a.gno": "package a\n", "b.gno": "package b\n"})
+        r.write("b.gno", "package b\n\n// local only\n", chain="package b\n")
+        report = r.run()
+        self.assertEqual(report["verdict"], "FAIL")
+        results = {f["name"]: f["result"] for f in report["files"]}
+        self.assertEqual(results, {"a.gno": "match", "b.gno": "differs"})
+        self.assertTrue(any("metadata unavailable" in p for p in report["problems"]))
+        text = realmcheck.render(report, colour=False)
+        self.assertIn("could not be read", text)
+        self.assertNotIn("package status   ?", text)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
