@@ -1,0 +1,23 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gno-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Gno v1.8.1
+        run: |
+          curl -sSL -o gno "https://github.com/gnolang/gno/releases/download/v1.8.1/gno_linux_amd64"
+          chmod +x gno
+          ./gno version
+
+      - name: Fetch Gno stdlib sources
+        run: git clone --depth 1 --branch v1.8.1 https://github.com/gnolang/gno.git "$RUNNER_TEMP/gno"
+
+      - name: Test
+        run: GNOROOT="$RUNNER_TEMP/gno" ./gno test .
