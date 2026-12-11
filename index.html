@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realmcheck — is the code on gnoweb the code in your repository?</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0f14; color: #e6edf5;
+         font: 17px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 940px; margin: 0 auto; padding: 56px 22px 90px; }
+  h1 { font-size: 40px; margin: 0 0 6px; letter-spacing: -0.6px; }
+  .tag { color: #6ea8fe; font-size: 19px; margin-bottom: 26px; }
+  video { width: 100%; border-radius: 14px; border: 1px solid #1e2b3d; background: #000; }
+  p { color: #9aa7ba; }
+  code { background: #121a24; padding: 2px 6px; border-radius: 5px; font-size: 15px; }
+  a { color: #6ea8fe; }
+  pre { background: #0f151d; border: 1px solid #1e2b3d; border-radius: 12px;
+        padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.5; color: #c9d6e6; }
+  .ok { color: #4ade9b; } .bad { color: #ff7b72; } .dim { color: #6b7788; }
+  table { width: 100%; border-collapse: collapse; color: #9aa7ba; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1a2534; }
+  th { color: #6b7788; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  .links { display: grid; gap: 10px; margin: 26px 0; }
+  .links a { display: block; padding: 14px 16px; border: 1px solid #1e2b3d;
+             border-radius: 12px; text-decoration: none; background: #0f151d; }
+  .links span { display: block; color: #6b7788; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Realmcheck</h1>
+  <div class="tag">Is the code on gnoweb the code in your repository?</div>
+
+  <video controls playsinline src="demo/realmcheck.mp4"></video>
+
+  <p>A Gno.land realm cannot be upgraded in place: a new version is a new
+  deployment. gnoweb renders whatever the chain stores, and a reviewer has no way
+  to tell by looking whether the repository they were handed is what runs.
+  Realmcheck asks the node for the package and compares it with the directory,
+  file by file, using only read-only queries.</p>
+
+  <pre><span class="dim">$</span> realmcheck --pkg gno.land/r/g1clg66…/roundtab/v3 --dir .
+realmcheck · gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3
+  module line      gno.land/r/simsue/roundtab
+  <span class="dim">deployed under gno.land/r/g1clg66…/roundtab/v3 (gnomod.toml carries gno.land/r/simsue/roundtab)</span>
+  package status   live
+  deployed at      height 1762579
+
+  <span class="ok">ok</span>             api.gno
+  <span class="ok">ok</span>             balances.gno
+  <span class="ok">ok</span>             ledger.gno
+  <span class="ok">ok</span>             receipt.gno
+  <span class="ok">ok</span>             render.gno
+  <span class="ok">ok</span>             roundtab.gno
+  <span class="ok">ok</span>             state.gno
+
+verdict: <span class="ok">PASS</span></pre>
+
+  <h3>And when one line is not what was deployed</h3>
+  <pre>  <span class="bad">FAIL</span>           bounty.gno
+                 <span class="dim">line 87: repo 'return id + 1' · chain 'return id'</span>
+  <span class="ok">ok</span>             render.gno
+
+verdict: <span class="bad">FAIL</span></pre>
+
+  <table>
+    <tr><th>check</th><th>source</th><th>why</th></tr>
+    <tr><td>source, per file</td><td><code>vm/qfile</code></td><td>what "the code you read is the code I deployed" means</td></tr>
+    <tr><td>package name</td><td><code>gnomod.toml</code> vs path</td><td>a renamed copy is a different package</td></tr>
+    <tr><td>package status</td><td><code>vm/qpkgmeta_json</code></td><td>an <code>inert</code> package looks deployed and runs nothing</td></tr>
+    <tr><td>deployment height</td><td><code>vm/qpkgmeta_json</code></td><td>ties the check to one deployment</td></tr>
+  </table>
+
+  <div class="links">
+    <a href="https://github.com/simsue-labs/realmcheck">Source (MIT)
+      <span>the tool, 13 tests, and the captured live runs under docs/live/</span></a>
+    <a href="docs/live/sidequest.txt">Live run: Sidequest</a>
+    <a href="docs/live/arbiter.txt">Live run: Arbiter (escrow/v2)</a>
+    <a href="docs/live/roundtab.txt">Live run: RoundTab (v3)</a>
+  </div>
+
+  <p>Measured on the Onyx testnet on 2026-12-11 against three realms built for
+  Gnome Tavern: all three pass, and a copy with one edited line fails on the
+  edited line. Exit code 2 means the check could not run — no <code>gnokey</code>,
+  no network — which is not a verdict about the deployment.</p>
+</main>
+</body>
+</html>
